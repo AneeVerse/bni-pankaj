@@ -9,6 +9,7 @@ interface EventCard {
   subtitle: string
   description: string
   videoUrl: string
+  poster: string
 }
 
 const events: EventCard[] = [
@@ -17,42 +18,48 @@ const events: EventCard[] = [
     title: "BUSINESS MASTERY",
     subtitle: "TONY ROBBINS",
     description: "Grow your business exponentially",
-    videoUrl: "/video/VIDEOS/Copy of CC Experience meet August.mp4"
+    videoUrl: "/video/VIDEOS/Copy of CC Experience meet August.mp4",
+    poster: "/video/posters/cc-experience.jpg"
   },
   {
     id: 2,
     title: "LEADERSHIP ACADEMY",
     subtitle: "TONY ROBBINS",
     description: "Become a great leader",
-    videoUrl: "/video/VIDEOS/Copy of Untitled design 45.mp4"
+    videoUrl: "/video/VIDEOS/Copy of Untitled design 45.mp4",
+    poster: "/video/posters/untitled-design.jpg"
   },
   {
     id: 3,
     title: "DATE WITH DESTINY",
     subtitle: "TONY ROBBINS",
     description: "Create life according to your terms",
-    videoUrl: "/video/VIDEOS/Copy of Amit Pawar BNI AGNI.mp4"
+    videoUrl: "/video/VIDEOS/Copy of Amit Pawar BNI AGNI.mp4",
+    poster: "/video/posters/amit-pawar.jpg"
   },
   {
     id: 4,
     title: "UNLEASH THE POWER WITHIN",
     subtitle: "TONY-ROBBINS",
     description: "Experience explosive growth",
-    videoUrl: "/video/VIDEOS/Copy of ADV Swati KUmar.mp4"
+    videoUrl: "/video/VIDEOS/Copy of ADV Swati KUmar.mp4",
+    poster: "/video/posters/swati-kumar.jpg"
   },
   {
     id: 5,
     title: "LIFE MASTERY",
     subtitle: "TONY ROBBINS",
     description: "Master mind and body",
-    videoUrl: "/video/VIDEOS/Copy of Prof. Ravi Aahlawat.mp4"
+    videoUrl: "/video/VIDEOS/Copy of Prof. Ravi Aahlawat.mp4",
+    poster: "/video/posters/ravi-aahlawat.jpg"
   },
   {
     id: 6,
     title: "COLLABORATION",
     subtitle: "TONY ROBBINS",
     description: "Build powerful partnerships",
-    videoUrl: "/video/VIDEOS/Copy of COLLABORATION.mp4"
+    videoUrl: "/video/VIDEOS/Copy of COLLABORATION.mp4",
+    poster: "/video/posters/collaboration.jpg"
   }
 ]
 
@@ -115,43 +122,6 @@ export default function EventSlider() {
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
   }, [isVideoPopupOpen])
-
-  // Set video thumbnails to 7 seconds and handle hover play
-  useEffect(() => {
-    const videos = document.querySelectorAll('video')
-    const cleanupFunctions: (() => void)[] = []
-
-    videos.forEach((video) => {
-      // Set initial thumbnail to 7 seconds for desktop, 6 seconds for mobile
-      const isMobile = window.innerWidth < 640
-      video.currentTime = isMobile ? 6 : 7
-
-      // Add event listener to restart from appropriate time when video loops
-      const handleTimeUpdate = () => {
-        const isMobile = window.innerWidth < 640
-        const targetTime = isMobile ? 6 : 7
-        if (video.currentTime < targetTime) {
-          video.currentTime = targetTime
-        }
-      }
-
-      video.addEventListener('timeupdate', handleTimeUpdate)
-
-      // Auto-play on mobile
-      if (window.innerWidth < 640) {
-        video.play().catch(() => { })
-      }
-
-      // Store cleanup function
-      cleanupFunctions.push(() => {
-        video.removeEventListener('timeupdate', handleTimeUpdate)
-      })
-    })
-
-    return () => {
-      cleanupFunctions.forEach(cleanup => cleanup())
-    }
-  }, [])
 
   // Manual navigation helpers (adjust base position by one card)
   const nextSlide = () => {
@@ -443,26 +413,6 @@ export default function EventSlider() {
                 key={`${event.__dup}-${event.id}-${index}`}
                 className="group flex-shrink-0 w-[180px] sm:w-[260px] md:w-[300px] lg:w-[320px] xl:w-[320px] relative rounded-xl sm:rounded-2xl overflow-hidden h-[240px] sm:h-[320px] md:h-[380px] lg:h-[420px] carousel-item cursor-pointer"
                 data-card="true"
-                onMouseEnter={(e) => {
-                  // Only handle hover on desktop
-                  if (window.innerWidth >= 640) {
-                    const video = e.currentTarget.querySelector('video') as HTMLVideoElement | null
-                    if (video) {
-                      video.currentTime = 7
-                      video.play().catch(() => { })
-                    }
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  // Only handle hover on desktop
-                  if (window.innerWidth >= 640) {
-                    const video = e.currentTarget.querySelector('video') as HTMLVideoElement | null
-                    if (video) {
-                      video.pause()
-                      video.currentTime = 7
-                    }
-                  }
-                }}
                 onClick={() => {
                   // Only open popup if user didn't drag
                   if (!hasDraggedRef.current) {
@@ -470,18 +420,26 @@ export default function EventSlider() {
                   }
                 }}
               >
-                {/* Video Background */}
-                <video
+                {/* Poster only. The mp4 is fetched when the visitor opens the popup. */}
+                <img
+                  src={event.poster}
+                  alt={event.title}
                   className="absolute inset-0 w-full h-full object-cover"
-                  muted
-                  loop
-                  playsInline
-                >
-                  <source src={event.videoUrl} type="video/mp4" />
-                </video>
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
 
                 {/* Overlay shade */}
                 <div className="absolute inset-0 bg-black/40" />
+
+                <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white">
+                    <svg className="ml-0.5 h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden>
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                </span>
 
                 {/* Watch button */}
                 <button
@@ -547,15 +505,15 @@ export default function EventSlider() {
             {/* Video Player - Full Container */}
             <div className="w-full h-full">
               <video
+                key={currentVideoUrl}
                 className="w-full h-full object-cover"
                 controls
                 autoPlay
-                muted
+                playsInline
+                preload="none"
                 style={{ borderRadius: '1.5rem' }}
-              >
-                <source src={currentVideoUrl} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
+                src={currentVideoUrl}
+              />
             </div>
           </div>
         </div>

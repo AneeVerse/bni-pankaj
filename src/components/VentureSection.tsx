@@ -177,11 +177,10 @@ export default function VentureSection({ videoUrl, onVideoPlay }: VentureSection
                     autoPlay
                     loop
                     playsInline
-                  // onPlay={() => setIsPlaying(true)}
-                  // onPause={() => setIsPlaying(false)}
-                  // onEnded={() => setIsPlaying(false)}
+                    preload="metadata"
+                    poster="/video/posters/venture.jpg"
                   >
-                    <source src={videoUrl} type="video/mp4" />
+                    <source src="/video/venture-preview.mp4" type="video/mp4" />
                     Your browser does not support the video tag.
                   </video>
 
@@ -261,6 +260,9 @@ export default function VentureSection({ videoUrl, onVideoPlay }: VentureSection
                 }}
                 controls
                 autoPlay
+                playsInline
+                preload="none"
+                poster="/video/posters/venture.jpg"
                 muted={false}
               >
                 <source src={videoUrl} type="video/mp4" />

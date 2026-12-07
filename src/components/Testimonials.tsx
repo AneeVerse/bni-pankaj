@@ -4,6 +4,47 @@ import Image from "next/image"
 import Masonry from "react-masonry-css"
 import { useMemo, useState } from "react"
 
+function TestimonialVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
+  const [playing, setPlaying] = useState(false)
+
+  if (!playing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setPlaying(true)}
+        className="relative block h-full w-full"
+        aria-label={`Play ${alt}`}
+      >
+        <img
+          src={poster}
+          alt={alt}
+          className="h-full w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-black/50 text-white backdrop-blur-sm">
+            <svg className="ml-0.5 h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden>
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </span>
+      </button>
+    )
+  }
+
+  return (
+    <video
+      src={src}
+      className="h-full w-full object-cover"
+      controls
+      autoPlay
+      playsInline
+      preload="none"
+    />
+  )
+}
+
 export default function Testimonials() {
   // Testimonial data
   // Base items (BNI/TAB only). Corporate content is provided from a dedicated folder below.
@@ -52,13 +93,15 @@ export default function Testimonials() {
   const corporateItems = [
     {
       id: 101,
-      src: `${corporateFolderPrefix}/CC Experience meet August.mp4`,
+      src: "/video/VIDEOS/Copy of CC Experience meet August.mp4",
+      poster: "/video/posters/cc-experience.jpg",
       alt: "Corporate video: Experience meet August",
       isVideo: true as const,
     },
     {
       id: 102,
       src: `${corporateFolderPrefix}/WhatsApp Video 2025-07-14 at 17.15.23.mp4`,
+      poster: "/video/posters/whatsapp-corporate.jpg",
       alt: "Corporate video: WhatsApp clip",
       isVideo: true as const,
     },
@@ -83,7 +126,7 @@ export default function Testimonials() {
     return testimonials.map((t, index) => {
       const lower = t.src.toLowerCase()
       let category: Exclude<Tab, "All"> | null = null
-      const isFromCorporateFolder = lower.includes("/images/testimonals/corporate connections")
+      const isFromCorporateFolder = lower.includes("/images/testimonals/corporate connections") || ("isVideo" in t && t.isVideo)
       if (isFromCorporateFolder) category = "Corporate"
       else if (lower.includes("bni")) category = "BNI"
       else if (lower.includes("tab")) category = "TAB"
@@ -156,15 +199,10 @@ export default function Testimonials() {
                     : 'aspect-[4/3]' // Shorter aspect ratio for small images
                 }`}>
                   {String(testimonial.src).toLowerCase().endsWith('.mp4') ? (
-                    <video
+                    <TestimonialVideo
                       src={testimonial.src}
-                      className="w-full h-full object-cover"
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      disablePictureInPicture
-                      controlsList="nodownload noplaybackrate nofullscreen"
+                      poster={"poster" in testimonial ? testimonial.poster : "/video/posters/cc-experience.jpg"}
+                      alt={testimonial.alt}
                     />
                   ) : (
                     <Image
@@ -198,15 +236,10 @@ export default function Testimonials() {
                       : 'aspect-[4/3]' // Shorter aspect ratio for small images
                   }`}>
                     {String(testimonial.src).toLowerCase().endsWith('.mp4') ? (
-                      <video
+                      <TestimonialVideo
                         src={testimonial.src}
-                        className="w-full h-full object-cover"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        disablePictureInPicture
-                        controlsList="nodownload noplaybackrate nofullscreen"
+                        poster={"poster" in testimonial ? testimonial.poster : "/video/posters/cc-experience.jpg"}
+                        alt={testimonial.alt}
                       />
                     ) : (
                       <Image
